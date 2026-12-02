@@ -1,3 +1,17 @@
-https://github.com/fkie-cad/nvd-json-data-feeds/releases/latest/download/CVE-{year}.json.xz
-https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-https://api.first.org/data/v1/epss?cve=... or daily bulk CSV at https://epss.cyentia.com/epss_scores-current.csv.gz
+Paperclip project open in this workspace is used for company. My requirement is to adapt this paperclip for team instead of company and call it as pod.ai. Team is called pod and multiple pod can configured in pod.ai. Every pod have pod members like product owner, one or more developers, crew lead, functional tester, performance tester. crew lead leads multiple pods though. product owner, one or more developers, crew lead are humans in pod who have their own agents implemented using Claude in local to do their job but they review the output generated and steer (if required) and approve (i.e human in loop). whereas functional tester, performance tester are not humans but agents in pod implemented using claude in local who helps with testing. Product owner role is to create backlog task for the pod. Developer role is implement the  backlog with unit testcase, BDD test, create PR and monitor PR and fix CI/CD issues if possible. Use Git over HTTP to raise PR since there is no github mcp yet in our enterprise. Crew Lead reviews PR raised by developer and approve/merge the PR. Functional tester role is to test the functionality after deploying the changes in local(For poc, local is good). Performance tester is to test the performance after deploying the changes in local(For poc, local is good). 
+
+You can improvise this and suggest if required, While you are coming up with plan. Want to compare paperclip feature vs pod.ai feature. show how this is adopted for team/pod.
+
+Define Roles. Allow to add new roles in Pod. Allow new integration with MCP to connect with various systems. this should work for brownfield and greenfield software as well. Also it should integrate with knowledge OS(which is the centralized context repository at app component level like PRD, architecture document, Deepwiki of source code etc.)
+
+Come up with your proposal for this pod.ai product. use similar tech stack like node.js, react ui, bring your own agent etc..
+
+
+
+
+
+Allow Backlog stories, tasks and bugs to be synced to JIRA using JIRA MCP if required.
+
+Every develepr agent uses their respective developer token stored in pod secret for now to connect with git
+
+I want to create a new framework called pod.ai. Its written from scratch. come up with Product requirement document (PRD) artifact for this pod.ai first. Implementation is done inside enterprise using this PRD created. Lets make it easy to delivery POC first with some example end to end to showcase this concept.

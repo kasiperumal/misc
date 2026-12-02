@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pod.ai Workspace — Leadership Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Presenter shell */
+html,body{margin:0;height:100%;background:#0B0E15;overflow:hidden;}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;}
+#stage>section{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;display:none;isolation:isolate;}
+#stage>section.current{display:flex;}
+#stage>section.enter{animation:slide-in 420ms ease both;}
+@keyframes slide-in{from{opacity:0}to{opacity:1}}
+aside{display:none;}
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px 16px;font:14px/1.2 system-ui,sans-serif;color:#C9CFDB;background:rgba(11,14,21,0.88);opacity:0;transition:opacity 300ms;}
+body:hover #hud,#hud:focus-within{opacity:1;}
+#hud button{font:inherit;color:#F3F4F7;background:#1C2232;border:1px solid #2E3650;border-radius:8px;padding:6px 12px;cursor:pointer;}
+#hud .grow{flex:1;}
+#bar{position:fixed;left:0;top:0;height:3px;background:#2F5BEA;transition:width 300ms;}
+#notes{position:fixed;left:16px;right:16px;bottom:56px;max-height:40vh;overflow:auto;background:#1C2232;color:#E6E9F0;border:1px solid #2E3650;border-radius:12px;padding:16px 20px;font:18px/1.5 system-ui,sans-serif;}
+/* Slide defaults (the Slides format's base rules) */
+body{font:32px/1.2 sans-serif;}
+h1,h2,h3,p,ul,table{margin:0;}
+x-shape,x-icon{display:block;}
+x-shape[kind=ellipse]{border-radius:50%;}
+x-shape[kind=arrow-right]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%);}
+x-shape[kind=arrow-left]{clip-path:polygon(100% 30%,40% 30%,40% 0,0 50%,40% 100%,40% 70%,100% 70%);}
+x-icon svg{width:100%;height:100%;display:block;}
+x-connector{display:none;}
+.xconn{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;border:none!important;}
+table{border-collapse:collapse;}
+th,td{padding:.35em .6em;text-align:left;border-bottom:2px solid rgba(16,19,28,.14);}
+th{font-weight:600;}
+@media (prefers-reduced-motion: reduce){#stage *,#stage>section.enter{animation:none!important;transition:none!important;}}
+/* Deck styles */
+:root{--dark:#10131C;--dark2:#1C2232;--line-d:#2E3650;--light:#F4F5F8;--card:#FCFCFD;--ink:#10131C;--body:#4A5263;--soft:#B3BBCC;--line:#D8DCE4;--human:#2F5BEA;--human-ink:#1D3FB0;--human-soft:#E2E9FD;--human-lt:#8FA8FF;--agent:#F07A3A;--agent-ink:#A8440E;--agent-soft:#FDE9DC;--pass:#1E7A4C;--fail:#B42318;}
+body{font-family:'IBM Plex Sans',Arial,sans-serif;color:#10131C;}
+section{padding:128px;background:var(--light);color:var(--ink);display:flex;flex-direction:column;box-sizing:border-box;}
+section.dark{background:var(--dark);color:#F3F4F7;}
+section.accent{background:var(--human);color:#F7F8FC;}
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:600;line-height:1.02;letter-spacing:-0.025em;margin:0;}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-size:64px;font-weight:600;line-height:1.08;letter-spacing:-0.02em;margin:0;}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-0.01em;margin:0;}
+p{font-size:32px;line-height:1.35;margin:0;}
+ul{font-size:32px;line-height:1.35;margin:0;padding-left:36px;}
+li{margin:0 0 14px 0;}
+.lead{font-size:44px;line-height:1.25;color:var(--body);}
+section.dark .lead{color:var(--soft);}
+section.accent .lead{color:#E6EBFF;}
+.small{font-size:24px;line-height:1.35;}
+.muted{color:var(--body);}
+section.dark .muted{color:var(--soft);}
+section.accent .muted{color:#E6EBFF;}
+.kicker{font-size:24px;font-weight:600;line-height:1.35;color:var(--human);margin-bottom:12px;}
+section.dark .kicker{color:var(--human-lt);}
+section.accent .kicker{color:#E6EBFF;}
+.strong{font-weight:600;}
+.codebox{background:var(--light);border-radius:12px;padding:12px 18px;font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.4;color:var(--ink);}
+.mono{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.4;}
+
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes pop{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes travel{0%{transform:translateX(0px)}10%{transform:translateX(0px)}16%{transform:translateX(241px)}26%{transform:translateX(241px)}32%{transform:translateX(482px)}42%{transform:translateX(482px)}48%{transform:translateX(723px)}58%{transform:translateX(723px)}64%{transform:translateX(964px)}72%{transform:translateX(964px)}78%{transform:translateX(1205px)}86%{transform:translateX(1205px)}94%{transform:translateX(1447px)}100%{transform:translateX(1447px)}}
+.in{animation:rise 640ms cubic-bezier(0.2,0.7,0.2,1) both;animation-delay:calc(var(--i,0) * 110ms);}
+.pop{animation:pop 520ms cubic-bezier(0.2,0.7,0.2,1) both;animation-delay:calc(var(--i,0) * 110ms);}
+.fade{animation:fadein 700ms ease both;animation-delay:calc(var(--i,0) * 110ms);}
+.grow{transform-origin:left center;animation:grow 1200ms cubic-bezier(0.2,0.7,0.2,1) both;animation-delay:calc(var(--i,0) * 110ms);}
+.fragment{opacity:0;transform:translateY(20px);transition:opacity 450ms ease, transform 450ms ease;}
+.fragment.visible{opacity:1;transform:translateY(0px);}
+
+.chip{align-self:flex-start;font-size:24px;font-weight:600;line-height:1.3;padding:6px 18px;border-radius:40px;white-space:nowrap;}
+.chip.h{background:var(--human-soft);color:var(--human-ink);}
+.chip.a{background:var(--agent-soft);color:var(--agent-ink);}
+.chip.d{background:var(--dark2);color:#F3F4F7;}
+.ic{width:32px;height:32px;color:var(--human);}
+.ic.a{color:var(--agent-ink);}
+.row{display:flex;align-items:center;gap:12px;}
+
+.cover-text{width:900px;margin-top:auto;margin-bottom:auto;display:flex;flex-direction:column;gap:28px;}
+.legend{display:flex;gap:40px;margin-top:8px;}
+.dot-h{width:24px;height:24px;background:var(--human);}
+.dot-a{width:24px;height:24px;background:var(--agent);}
+.nl{position:absolute;font-size:24px;line-height:1.3;text-align:center;color:#D5DAE5;}
+.nl.c{color:#F3F4F7;font-weight:600;}
+
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:72px;}
+.pcard{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:16px;}
+.pi{width:48px;height:48px;color:var(--human);}
+.closing{margin-top:auto;}
+
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:auto;border-top:2px solid #6E8FF0;padding-top:28px;}
+
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:56px;}
+.rcard{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 28px;display:flex;flex-direction:column;gap:16px;}
+.rcard.agent{background:#FFF8F3;border-color:#F6CDB3;}
+.rgate{margin-top:auto;display:flex;align-items:flex-start;gap:10px;}
+.rgate .glabel{font-size:24px;line-height:1.3;font-weight:600;color:var(--human-ink);}
+.rgate .alabel{font-size:24px;line-height:1.3;font-weight:600;color:var(--agent-ink);}
+
+.fstages{position:absolute;left:128px;top:344px;width:1664px;display:flex;gap:24px;}
+.fstage{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 20px;display:flex;flex-direction:column;gap:10px;}
+.fstage.agent{background:#FFF8F3;border-color:#F6CDB3;}
+.fstage.end{background:var(--ink);border-color:var(--ink);color:#F3F4F7;}
+.fstage.end .muted{color:var(--soft);}
+.runner{position:absolute;left:223px;top:300px;width:28px;height:28px;border-radius:14px;background:var(--ink);box-shadow:0 0 0 8px rgba(16,19,28,0.12);transform:translateX(1447px);animation:travel 9s cubic-bezier(0.45,0,0.25,1) 900ms both;}
+.rework-label{position:absolute;left:390px;top:684px;width:1140px;text-align:center;font-size:24px;line-height:1.35;color:var(--agent-ink);font-weight:600;}
+.rules3{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:auto;}
+.rules3 .rule{display:flex;flex-direction:column;gap:8px;}
+
+.story{background:var(--dark2);border-radius:24px;padding:36px 40px;display:flex;flex-direction:column;gap:16px;margin-top:44px;}
+.cast{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:auto;}
+.ccard{background:var(--dark2);border:2px solid var(--line-d);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:8px;}
+.chip.hd{background:#24336B;color:#DCE4FF;}
+.chip.ad{background:#4A2A1A;color:#FFD9C2;}
+.foot{margin-top:24px;}
+
+.track{position:absolute;left:128px;top:320px;width:1664px;display:flex;gap:8px;}
+.stage{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;}
+.stage .sn{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:600;line-height:1.3;}
+.stage .so{font-size:24px;line-height:1.3;color:var(--body);}
+.stage.done{background:var(--human-soft);border-color:var(--human-soft);}
+.stage.done .so{color:var(--human-ink);}
+.stage.now{background:var(--ink);border-color:var(--ink);color:#F3F4F7;}
+.stage.now .so{color:var(--soft);}
+.tok{position:absolute;top:274px;width:28px;height:28px;border-radius:14px;background:var(--ink);}
+.tok.h{background:var(--human);box-shadow:0 0 0 8px rgba(47,91,234,0.2);}
+.tok.a{background:var(--agent);box-shadow:0 0 0 8px rgba(240,122,58,0.25);}
+.demo{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;margin-top:216px;flex:1;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.gate{background:var(--card);border:3px solid var(--human);border-radius:24px;padding:28px 36px;display:flex;flex-direction:column;gap:14px;}
+.glt{font-size:24px;font-weight:600;line-height:1.3;color:var(--human-ink);}
+.decision{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:600;line-height:1.1;}
+.quote{font-size:32px;font-style:italic;line-height:1.35;}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 36px;display:flex;flex-direction:column;gap:14px;}
+.run{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-radius:14px;background:var(--light);}
+.fail{color:var(--fail);font-weight:600;}
+.pass{color:var(--pass);font-weight:600;}
+.warn{color:var(--agent-ink);font-weight:600;}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:600;line-height:1;letter-spacing:-0.03em;}
+.mid{font-family:'Space Grotesk',Arial,sans-serif;font-size:64px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;}
+.bar{position:relative;width:640px;height:120px;margin-top:12px;}
+.bar-track{position:absolute;left:0px;top:0px;width:640px;height:48px;border-radius:12px;background:var(--light);}
+.bar-fill{position:absolute;left:0px;top:0px;height:48px;border-radius:12px;background:var(--human);}
+.bar-target{position:absolute;top:-12px;width:4px;height:72px;background:var(--ink);}
+.bar-label{position:absolute;font-size:24px;line-height:1.3;color:var(--body);}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 32px;display:flex;flex-direction:column;gap:10px;}
+.wide{margin-top:216px;display:flex;flex-direction:column;gap:32px;}
+
+.rw-bars{display:flex;gap:24px;margin-top:72px;}
+.rw-labels{width:360px;display:flex;flex-direction:column;gap:40px;}
+.rw-labels p{height:56px;line-height:56px;font-size:24px;}
+.rw-host{position:relative;width:1200px;height:224px;}
+.rw-steps{display:flex;align-items:center;gap:24px;margin-top:auto;}
+.rw-box{flex:1;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 32px;display:flex;flex-direction:column;gap:10px;}
+.rw-box.alert{border-color:var(--agent);background:#FFF8F3;}
+.arrow{width:72px;height:40px;background:var(--body);}
+
+.tiers{display:flex;align-items:stretch;gap:24px;margin-top:56px;}
+.tier{flex:1;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:32px 32px;display:flex;flex-direction:column;gap:14px;}
+.tier.server{background:var(--ink);border-color:var(--ink);color:#F3F4F7;}
+.tier.server .muted{color:var(--soft);}
+.tier ul{font-size:24px;line-height:1.35;padding-left:28px;}
+.tier li{margin:0 0 10px 0;}
+.link{width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.link .small{text-align:center;}
+.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:auto;border-top:2px solid var(--line);padding-top:28px;}
+.guard{display:flex;align-items:flex-start;gap:12px;}
+
+.tbl{width:100%;font-size:32px;color:var(--ink);margin-top:48px;}
+.tbl-note{margin-top:auto;}
+
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px;}
+.askcol{background:var(--dark2);border-radius:24px;padding:32px 40px;display:flex;flex-direction:column;gap:16px;}
+.askcol ul{font-size:32px;padding-left:36px;}
+.needs{margin-top:auto;}
+
+.screen{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 48px rgba(16,19,28,0.12);display:flex;flex-direction:column;}
+.sbar{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#E7EAF0;}
+.sdot{width:14px;height:14px;background:#B9C0CD;}
+.stitle{font-size:24px;line-height:1.3;color:var(--body);font-weight:600;margin-left:8px;}
+.stag{margin-left:auto;font-size:24px;line-height:1.3;color:var(--body);}
+.sbody{padding:22px 24px;display:flex;flex-direction:column;gap:14px;flex:1;}
+.btns{display:flex;flex-wrap:wrap;gap:10px;}
+.btn{font-size:24px;font-weight:600;line-height:1.3;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap;}
+.btn.on{background:var(--human);border-color:var(--human);color:#F7F8FC;}
+.field{border:2px solid var(--human);border-radius:12px;padding:10px 16px;font-size:24px;line-height:1.35;background:var(--card);color:var(--ink);}
+.decided{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--human-soft);}
+.decided.w{background:var(--agent-soft);}
+.dtext{font-size:24px;line-height:1.35;color:var(--human-ink);font-weight:600;}
+.dtext.w{color:var(--agent-ink);}
+.split{display:grid;grid-template-columns:300px 1fr;flex:1;}
+.side{background:#F0F2F6;padding:20px;display:flex;flex-direction:column;gap:10px;border-right:2px solid var(--line);}
+.mainpane{padding:22px 24px;display:flex;flex-direction:column;gap:14px;}
+.item{padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:2px;}
+.item.sel{border-color:var(--human);background:var(--human-soft);}
+.irow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--light);border:2px solid var(--light);}
+.irow.sel{border-color:var(--human);background:var(--human-soft);}
+.tabs{display:flex;gap:8px;border-bottom:2px solid var(--line);}
+.tab{font-size:24px;line-height:1.3;padding:8px 14px;color:var(--body);}
+.tab.on{color:var(--human-ink);font-weight:600;border-bottom:4px solid var(--human);}
+.term{background:#0B0E15;border-color:#0B0E15;}
+.term .sbar{background:#1C2232;}
+.term .stitle{color:var(--soft);}
+.term .stag{color:var(--soft);}
+.tline{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.45;color:#D5DAE5;white-space:nowrap;}
+.screenrow{display:grid;grid-template-columns:1fr 480px;gap:48px;margin-top:40px;flex:1;}
+.notes{display:flex;flex-direction:column;gap:24px;justify-content:center;}
+.note{display:flex;flex-direction:column;gap:6px;}
+.yaml{background:#F0F2F6;border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;}
+.yl{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.4;color:var(--ink);white-space:nowrap;}
+.formcol{display:flex;flex-direction:column;gap:12px;}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:2px solid #ECEEF3;}
+.logrow{display:grid;grid-template-columns:240px 1fr 300px;gap:16px;padding:4px 0;border-bottom:2px solid #ECEEF3;}
+.loghead{display:grid;grid-template-columns:240px 1fr 300px;gap:16px;padding:4px 0;border-bottom:2px solid var(--line);}
+.crow{display:grid;grid-template-columns:480px 400px 480px 1fr;gap:16px;padding:4px 0;border-bottom:2px solid #ECEEF3;}
+.chead{display:grid;grid-template-columns:480px 400px 480px 1fr;gap:16px;padding:4px 0;border-bottom:2px solid var(--line);}
+.who-h{color:var(--human-ink);font-weight:600;}
+.who-a{color:var(--agent-ink);font-weight:600;}
+
+.lanes{position:relative;width:1656px;height:600px;margin-top:40px;}
+.lane{position:absolute;left:0px;width:1656px;height:132px;border-radius:16px;box-sizing:border-box;padding:14px 16px;}
+.lanelabel{font-size:24px;line-height:1.3;font-weight:600;width:180px;}
+.ln-s{background:#E7EAF0;}
+.ln-r{background:#EDF0F6;}
+.ln-c{background:#FDEEE3;}
+.ln-c .lanelabel{color:var(--agent-ink);}
+.ln-p{background:#E4EBFD;}
+.ln-p .lanelabel{color:var(--human-ink);}
+.sq{position:absolute;width:220px;height:132px;box-sizing:border-box;border-radius:16px;padding:12px 14px;background:var(--card);border:2px solid var(--line);}
+.sq.c{border-color:var(--agent);}
+.sq.p{border-color:var(--human);}
+.flowc{color:var(--body);border-width:3px;}
+.steerc{color:var(--agent);border-width:3px;border-style:dashed;}
+.lane-note{position:absolute;font-size:24px;line-height:1.3;font-weight:600;color:var(--agent-ink);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}
+.maprow{display:grid;grid-template-columns:230px 1fr;gap:16px;padding:8px 0;border-bottom:2px solid #ECEEF3;}
+
+.ws{margin-top:36px;border:3px solid var(--ink);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;flex:1;}
+.frame-h{display:flex;align-items:center;gap:14px;}
+.wsrow{display:flex;gap:24px;flex:1;}
+.crew{flex:1;border:2px solid var(--human);border-radius:24px;padding:16px 20px;display:flex;flex-direction:column;gap:14px;background:#F8F9FC;}
+.leadcard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--human-soft);border-radius:16px;padding:12px 16px;}
+.pods{display:flex;gap:20px;flex:1;}
+.podf{border:2px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:12px;}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.mcard{border-radius:14px;padding:10px 14px;background:var(--human-soft);display:flex;flex-direction:column;}
+.mcard.ag{background:var(--agent-soft);}
+.mcard.cu{background:var(--card);border:2px dashed var(--line);}
+.shared{width:360px;display:flex;flex-direction:column;gap:12px;}
+.sh{border-radius:16px;padding:12px 16px;background:#EEF0F4;display:flex;flex-direction:column;gap:2px;}
+.outside{border:2px dashed var(--body);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;margin-top:auto;}
+
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<svg class="pop" style="position:absolute;left:1100px;top:190px;width:692px;height:720px;--i:2" width="692" height="720" viewBox="0 0 692 720" aria-label="A pod drawn as a ring: Product Owner, Developers and Crew Lead each with a small agent beside them, plus functional and performance tester agents">
+<circle cx="346" cy="370" r="260" fill="none" stroke="#2E3650" stroke-width="3" stroke-dasharray="6 12"/>
+<line x1="346" y1="370" x2="346" y2="110" stroke="#2E3650" stroke-width="2"/>
+<line x1="346" y1="370" x2="593" y2="290" stroke="#2E3650" stroke-width="2"/>
+<line x1="346" y1="370" x2="499" y2="580" stroke="#2E3650" stroke-width="2"/>
+<line x1="346" y1="370" x2="193" y2="580" stroke="#2E3650" stroke-width="2"/>
+<line x1="346" y1="370" x2="99" y2="290" stroke="#2E3650" stroke-width="2"/>
+<circle cx="346" cy="370" r="96" fill="#1C2232" stroke="#3A4560" stroke-width="2"/>
+<circle cx="346" cy="110" r="46" fill="#2F5BEA"/>
+<circle cx="346" cy="52" r="16" fill="#F07A3A"/>
+<circle cx="593" cy="290" r="46" fill="#2F5BEA"/>
+<circle cx="648" cy="272" r="16" fill="#F07A3A"/>
+<circle cx="499" cy="580" r="46" fill="#2F5BEA"/>
+<circle cx="533" cy="627" r="16" fill="#F07A3A"/>
+<circle cx="193" cy="580" r="46" fill="#F07A3A"/>
+<circle cx="99" cy="290" r="46" fill="#F07A3A"/>
+<circle cx="346" cy="110" r="18" fill="#8FA8FF"/>
+<circle cx="593" cy="290" r="18" fill="#8FA8FF"/>
+<circle cx="499" cy="580" r="18" fill="#8FA8FF"/>
+<circle cx="193" cy="580" r="18" fill="#FFD9C2"/>
+<circle cx="99" cy="290" r="18" fill="#FFD9C2"/>
+</svg>
+<p class="nl c fade" style="left:1346px;top:544px;width:200px;--i:4">Expenses pod</p>
+<p class="nl fade" style="left:1346px;top:360px;width:200px;--i:5">Product Owner</p>
+<p class="nl fade" style="left:1595px;top:540px;width:196px;--i:6">Developers</p>
+<p class="nl fade" style="left:1499px;top:830px;width:200px;--i:7">Crew Lead</p>
+<p class="nl fade" style="left:1163px;top:830px;width:260px;--i:8">Functional tester</p>
+<p class="nl fade" style="left:1059px;top:540px;width:280px;--i:9">Performance tester</p>
+<div class="cover-text">
+<p class="kicker in" style="--i:0">Leadership preview, ahead of the POC</p>
+<h1 class="in" style="--i:1">pod.ai Workspace</h1>
+<p class="lead in" style="--i:2">Delivery pods of people and Claude agents take backlog items to tested, merged changes, with a human approving every governed step.</p>
+<div class="legend in" style="--i:3">
+<div class="row"><x-shape kind="ellipse" class="dot-h"></x-shape><p class="small muted">Person with a personal agent</p></div>
+<div class="row"><x-shape kind="ellipse" class="dot-a"></x-shape><p class="small muted">Agent member</p></div>
+</div>
+</div>
+<aside>pod.ai Workspace is a control plane for small delivery pods. People set direction and approve; their Claude agents do most of the drafting, coding and testing. The purpose of this session is to show the idea and a walk-through of the demo we will build, and to get a go for the POC.</aside>
+</section>
+<section id="problem">
+<p class="kicker in" style="--i:0">Why now</p>
+<h2 class="in" style="--i:1">Claude is already on every laptop, but the pod can’t see the work</h2>
+<div class="cards4">
+<div class="pcard in" style="--i:2"><x-icon name="Users" class="pi"></x-icon><h3>Invisible agent work</h3><p class="small muted">Each engineer’s agent sessions leave no shared backlog state, no audit trail and no consistent hand-off.</p></div>
+<div class="pcard in" style="--i:3"><x-icon name="Clock" class="pi"></x-icon><h3>Hand-offs wait</h3><p class="small muted">PO, developer, crew lead and testers pass work by chat, email and tickets, so waiting dominates cycle time.</p></div>
+<div class="pcard in" style="--i:4"><x-icon name="Search" class="pi"></x-icon><h3>Context is re-learned</h3><p class="small muted">PRDs, architecture and code wikis are scattered, so every agent session rediscovers the same facts.</p></div>
+<div class="pcard in" style="--i:5"><x-icon name="Link" class="pi"></x-icon><h3>No GitHub MCP inside</h3><p class="small muted">Agent-driven PR workflows need a Git-over-HTTPS path that works with our own Git server.</p></div>
+</div>
+<p class="lead closing in" style="--i:6">Cycle time is dominated by waiting.</p>
+<aside>Engineers already get value from Claude individually. What is missing is the team layer: shared state, hand-offs, governance and context. That is the gap pod.ai fills.</aside>
+</section>
+<section id="idea" class="accent" data-transition="fade">
+<p class="kicker in" style="--i:0">The idea</p>
+<h1 class="in" style="--i:1">One workspace for the pod’s people, agents and tools.</h1>
+<p class="lead in" style="--i:3;margin-top:36px">Agents draft, code and test. People set direction and approve every governed step.</p>
+<div class="facts in" style="--i:5">
+<p class="small"><b>Pod-scoped</b> backlog, members, agents and app components</p>
+<p class="small"><b>Four human gates</b> and two automatic agent test stages</p>
+<p class="small"><b>Runs locally:</b> agents use Claude on members’ own machines</p>
+</div>
+<aside>pod.ai does not replace Jira, the Git server or CI; it orchestrates them. The pod becomes a first-class unit, and every hand-off between roles becomes a tracked, approvable step.</aside>
+</section>
+<section id="pod">
+<p class="kicker in" style="--i:0">The pod</p>
+<h2 class="in" style="--i:1">Five built-in roles: three people with agents, two agent members</h2>
+<div class="roles">
+<div class="rcard in" style="--i:2"><p class="chip h">Person + agent</p><h3>Product Owner</h3><p class="small muted">Agent drafts stories and Gherkin acceptance criteria from the PRD.</p><div class="rgate"><x-icon name="Lock" class="ic"></x-icon><p class="glabel">Approves each story</p></div></div>
+<div class="rcard in" style="--i:3"><p class="chip h">Person + agent</p><h3>Developer</h3><p class="small muted">Agent plans, codes, writes unit and BDD tests, raises the PR and fixes CI.</p><div class="rgate"><x-icon name="Lock" class="ic"></x-icon><p class="glabel">Approves plan and PR</p></div></div>
+<div class="rcard in" style="--i:4"><p class="chip h">Person + agent</p><h3>Crew Lead</h3><p class="small muted">Spans several pods. Agent pre-reviews each PR against standards, architecture and the story.</p><div class="rgate"><x-icon name="Lock" class="ic"></x-icon><p class="glabel">Approves and merges</p></div></div>
+<div class="rcard agent in" style="--i:5"><p class="chip a">Agent member</p><h3>Functional Tester</h3><p class="small muted">Deploys the merged build locally and runs tests generated from the acceptance criteria.</p><div class="rgate"><x-icon name="Lightning" class="ic a"></x-icon><p class="alabel">Automatic; a failure reopens the item</p></div></div>
+<div class="rcard agent in" style="--i:6"><p class="chip a">Agent member</p><h3>Performance Tester</h3><p class="small muted">Runs k6 against the local deploy and compares p95, throughput and errors with the baseline.</p><div class="rgate"><x-icon name="Lightning" class="ic a"></x-icon><p class="alabel">Automatic; a breach files a defect</p></div></div>
+</div>
+<p class="small muted closing in" style="--i:7">Need a Security Reviewer, Tech Writer or SRE? Roles are versioned YAML templates with their own skills, tools and gates, so a pod adds one without a release.</p>
+<aside>Roles are data, not code. Human-held roles never auto-advance: their agent proposes and the person approves, edits, steers or rejects. Agent-held roles advance on their own, but every run and verdict is logged. The Crew Lead is crew-scoped and sees one review queue across all their pods.</aside>
+</section>
+<section id="hierarchy">
+<p class="kicker in" style="--i:0">Pod roles hierarchy</p>
+<h2 class="in" style="--i:1">Roles live in pods, pods in a crew, crews in a workspace</h2>
+<div class="ws fade" style="--i:2">
+<div class="frame-h"><h3>Workspace</h3><p class="small muted">Tenant boundary</p></div>
+<div class="wsrow">
+<div class="crew pop" style="--i:3">
+<div class="frame-h"><h3>Crew</h3><p class="small muted">Groups pods under one Crew Lead</p></div>
+<div class="leadcard"><div><p class="small strong">Ravi, Crew Lead</p><p class="small muted">Crew scope: one review queue and merge authority across both pods</p></div><p class="small who-h">Person + agent</p></div>
+<div class="pods">
+<div class="podf pop" style="--i:4;flex:2">
+<div class="frame-h"><h3>Pod: Expenses</h3><p class="small muted">Owns its members, backlog and app components</p></div>
+<div class="mgrid">
+<div class="mcard in" style="--i:5"><p class="small strong">Priya</p><p class="small">Product Owner</p><p class="small who-h">Person + agent</p></div>
+<div class="mcard in" style="--i:6"><p class="small strong">Dev A</p><p class="small">Backend developer</p><p class="small who-h">Person + agent</p></div>
+<div class="mcard in" style="--i:7"><p class="small strong">Dev B</p><p class="small">Frontend developer</p><p class="small who-h">Person + agent</p></div>
+<div class="mcard ag in" style="--i:8"><p class="small strong">FT-1</p><p class="small">Functional tester</p><p class="small who-a">Agent member</p></div>
+<div class="mcard ag in" style="--i:9"><p class="small strong">PT-1</p><p class="small">Performance tester</p><p class="small who-a">Agent member</p></div>
+<div class="mcard cu in" style="--i:10"><p class="small strong">Custom role</p><p class="small">e.g. Security Reviewer</p><p class="small muted">Person or agent</p></div>
+</div>
+</div>
+<div class="podf pop" style="--i:5;flex:1">
+<h3>Pod: Payments</h3>
+<p class="small muted">Its own PO, developers, tester agents, backlog and app components, under the same Crew Lead.</p>
+</div>
+</div>
+</div>
+<div class="shared">
+<p class="small strong">Shared across pods</p>
+<div class="sh in" style="--i:6"><p class="small strong">Role templates</p><p class="small muted">Versioned YAML, built-in and custom</p></div>
+<div class="sh in" style="--i:7"><p class="small strong">MCP connectors</p><p class="small muted">Registered once, granted per role</p></div>
+<div class="sh in" style="--i:8"><p class="small strong">Audit trail</p><p class="small muted">Every mutation and approval</p></div>
+<div class="outside in" style="--i:9"><p class="small strong">Outside the workspace</p><p class="small muted">Knowledge OS, enterprise tools and local Claude runners, reached through connectors</p></div>
+</div>
+</div>
+</div>
+<aside>A workspace holds crews; a crew holds pods and one Crew Lead. Each pod owns its members, backlog and app components. Every person has a personal Claude agent; testers are agent-only members. A person can be a member of many pods. Payments is shown without members because the PRD only names it as Ravi’s other pod.</aside>
+</section>
+<section id="role-editor">
+<p class="kicker in" style="--i:0">Roles are data</p>
+<h2 class="in" style="--i:1">A new role is a YAML template, not a release</h2>
+<div class="screen pop" style="--i:2;margin-top:40px">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Roles · Backend Developer, version 3</p><p class="stag">Sample screen</p></div>
+<div class="split" style="grid-template-columns:640px 1fr">
+<div class="side" style="gap:12px">
+<div class="kv"><p class="small muted">Member type</p><p class="small strong">Person + agent</p></div>
+<div class="kv"><p class="small muted">Scope</p><p class="small strong">Pod</p></div>
+<div class="kv"><p class="small muted">Picks up from</p><p class="small strong">Ready</p></div>
+<div class="kv"><p class="small muted">Hands off to</p><p class="small strong">PR Raised</p></div>
+<div class="kv"><p class="small muted">Gates</p><p class="small strong">Plan, PR</p></div>
+<div class="kv"><p class="small muted">MCP tools</p><p class="small strong">3 granted</p></div>
+<div class="btns" style="margin-top:auto"><p class="btn">Copy role</p><p class="btn">Insert in workflow</p><p class="btn on">Save</p></div>
+</div>
+<div class="mainpane">
+<div class="yaml">
+<p class="yl">apiVersion: podai/v1</p>
+<p class="yl">kind: Role</p>
+<p class="yl">metadata: { name: developer-backend, version: 3 }</p>
+<p class="yl">spec:</p>
+<p class="yl">&#160;&#160;memberType: human_with_agent</p>
+<p class="yl">&#160;&#160;picksUpFrom: [ready]</p>
+<p class="yl">&#160;&#160;handsOffTo: pr_raised</p>
+<p class="yl">&#160;&#160;gates: [approve_plan, approve_pr]</p>
+<p class="yl">&#160;&#160;agent:</p>
+<p class="yl">&#160;&#160;&#160;&#160;mcp: [knowledge-os, git-http, ci-status]</p>
+<p class="yl">&#160;&#160;&#160;&#160;permissions: { denyPaths: ["**/secrets/**"] }</p>
+<p class="yl">&#160;&#160;&#160;&#160;limits: { maxCostUsdPerItem: 15 }</p>
+</div>
+</div>
+</div>
+</div>
+<p class="small muted closing in" style="--i:3">Saving publishes a new workflow version; items already in flight finish on the old one. The runner turns the role into the session’s prompt, skills, MCP config and permissions.</p>
+<aside>Excerpt of the role schema in the PRD. A Crew Lead or pod admin copies a template, sets member type, skills, tools, gates and the states it moves between, then inserts it into the workflow, for example a Security Review between PR Raised and Approved.</aside>
+</section>
+<section id="flow">
+<div class="fstages">
+<div class="fstage pop" style="--i:2"><h3>Story</h3><p class="small muted">PO</p><p class="chip h">Gate 1</p></div>
+<div class="fstage pop" style="--i:3"><h3>Plan</h3><p class="small muted">Developer</p><p class="chip h">Gate 2</p></div>
+<div class="fstage pop" style="--i:4"><h3>Build &amp; PR</h3><p class="small muted">Developer</p><p class="chip h">Gate 3</p></div>
+<div class="fstage pop" style="--i:5"><h3>Review &amp; merge</h3><p class="small muted">Crew Lead</p><p class="chip h">Gate 4</p></div>
+<div class="fstage agent pop" style="--i:6"><h3>Deploy &amp; test</h3><p class="small muted">FT-1 agent</p><p class="chip a">Automatic</p></div>
+<div class="fstage agent pop" style="--i:7"><h3>Perf test</h3><p class="small muted">PT-1 agent</p><p class="chip a">Automatic</p></div>
+<div class="fstage end pop" style="--i:8"><h3>Done</h3><p class="small muted">Dashboard</p><p class="chip d">Audited</p></div>
+</div>
+<svg class="fade" style="position:absolute;left:128px;top:600px;width:1664px;height:72px;--i:10" width="1664" height="72" viewBox="0 0 1664 72" aria-label="Rework path: review, functional test and performance test failures loop back to Build and PR">
+<path d="M1314 2 V56 H591 V22" fill="none" stroke="#F07A3A" stroke-width="4" stroke-dasharray="12 8"/>
+<path d="M832 2 V56" fill="none" stroke="#F07A3A" stroke-width="4" stroke-dasharray="12 8"/>
+<path d="M1073 2 V56" fill="none" stroke="#F07A3A" stroke-width="4" stroke-dasharray="12 8"/>
+<polygon points="577,24 591,2 605,24" fill="#F07A3A"/>
+</svg>
+<p class="rework-label fade" style="--i:11">Change request or failed test: back to the same developer, evidence attached</p>
+<div class="runner"></div>
+<p class="kicker in" style="--i:0">Delivery flow</p>
+<h2 class="in" style="--i:1">Every human hand-off is a gate</h2>
+<div class="rules3">
+<div class="rule in" style="--i:9"><h3>People never auto-advance</h3><p class="small muted">Their agent proposes; the person approves, edits, steers or rejects.</p></div>
+<div class="rule in" style="--i:10"><h3>Agents test on their own</h3><p class="small muted">Every run, verdict and artifact is logged and visible to the pod.</p></div>
+<div class="rule in" style="--i:11"><h3>One owner at a time</h3><p class="small muted">Single assignee and atomic checkout stop two agents working one item.</p></div>
+</div>
+<aside>Watch the dot: it pauses at each stage the way an item waits for its owner. Entering a state assigns that role’s member automatically. The four gated transitions fire only from a recorded human approval. Every rework path lands back with the same developer, with the evidence attached.</aside>
+</section>
+<section id="inbox">
+<p class="kicker in" style="--i:0">Approval inbox</p>
+<h2 class="in" style="--i:1">Every gate is one decision in a person’s inbox</h2>
+<div class="screenrow">
+<div class="screen pop" style="--i:2">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Inbox · Priya, Product Owner</p><p class="stag">Sample screen</p></div>
+<div class="split">
+<div class="side">
+<p class="small strong">Waiting for you</p>
+<div class="item sel"><p class="small strong">EXP-12 story</p><p class="small muted">Gate 1 · Expenses</p></div>
+</div>
+<div class="mainpane">
+<p class="chip h">Gate 1: approve story</p>
+<h3>Export my expenses for a date range as CSV</h3>
+<div class="tabs"><p class="tab on">Artifact</p><p class="tab">Diff</p><p class="tab">Agent rationale</p><p class="tab">Cost</p></div>
+<div class="yaml">
+<p class="yl">Story: As an employee, I can export my</p>
+<p class="yl">&#160;&#160;expenses for a date range as CSV.</p>
+<p class="yl">Acceptance: correct columns, date filter</p>
+<p class="yl">&#160;&#160;applied, empty range returns header only,</p>
+<p class="yl">&#160;&#160;10,000 rows p95 &lt; 800 ms at 20 users</p>
+</div>
+<p class="small muted">Drafted from PRD §4.2 “Exports” and the architecture doc in Knowledge OS.</p>
+<div class="btns"><p class="btn">Approve</p><p class="btn">Approve with edits</p><p class="btn">Steer</p><p class="btn">Reject</p></div>
+</div>
+</div>
+</div>
+<div class="notes">
+<div class="note in" style="--i:3"><h3>The whole proposal</h3><p class="small muted">The artifact, its diff, the agent’s rationale and its cost in one view.</p></div>
+<div class="note in" style="--i:4"><h3>Four actions</h3><p class="small muted">Approve, approve with edits, steer with a free-text instruction, or reject.</p></div>
+<div class="note in" style="--i:5"><h3>Steer keeps context</h3><p class="small muted">The same Claude session resumes with the new instruction.</p></div>
+<div class="note in" style="--i:6"><h3>On the record</h3><p class="small muted">Each decision records the approver, the timestamp and the artifact version.</p></div>
+</div>
+</div>
+<aside>This is the one screen every person in the pod lives in. Whatever their role, a gate looks the same: what the agent produced, why, what it cost, and four actions. Sample screen; the UI will be built in the POC.</aside>
+</section>
+<section id="demo" class="dark" data-transition="fade">
+<p class="kicker in" style="--i:0">Demo walk-through</p>
+<h2 class="in" style="--i:1">One story from PRD to a performance-tested merge, in under an hour</h2>
+<div class="story in" style="--i:2">
+<p class="lead" style="color:#F3F4F7">“As an employee, I can export my expenses for a date range as CSV.”</p>
+<p class="small muted">Acceptance: correct columns, the date filter is applied, an empty range returns the header only, and a 10,000-row export has p95 under 800 ms at 20 concurrent users.</p>
+</div>
+<div class="cast">
+<div class="ccard in" style="--i:3"><h3>Priya</h3><p class="small muted">Product Owner</p><p class="chip hd">Person</p></div>
+<div class="ccard in" style="--i:4"><h3>Dev A</h3><p class="small muted">Backend developer</p><p class="chip hd">Person</p></div>
+<div class="ccard in" style="--i:5"><h3>Dev B</h3><p class="small muted">Frontend developer</p><p class="chip hd">Person</p></div>
+<div class="ccard in" style="--i:6"><h3>Ravi</h3><p class="small muted">Crew Lead, 2 pods</p><p class="chip hd">Person</p></div>
+<div class="ccard in" style="--i:7"><h3>FT-1</h3><p class="small muted">Functional tester</p><p class="chip ad">Agent</p></div>
+<div class="ccard in" style="--i:8"><h3>PT-1</h3><p class="small muted">Performance tester</p><p class="chip ad">Agent</p></div>
+</div>
+<p class="small muted foot in" style="--i:9">Names are placeholders. Everything runs on one laptop: Gitea, CI, a Knowledge OS stub and the Expense Tracker sample app.</p>
+<aside>This is the POC demo script. The pod is called Expenses. Ravi is Crew Lead for Expenses and also for Payments, which matters at review time. Over the next seven slides the dot on the track shows where the story is.</aside>
+</section>
+<section id="d-story" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage now"><p class="sn">Story</p><p class="so">PO · gate</p></div>
+<div class="stage"><p class="sn">Plan</p><p class="so">Dev · gate</p></div>
+<div class="stage"><p class="sn">Build &amp; PR</p><p class="so">Dev · gate</p></div>
+<div class="stage"><p class="sn">Review</p><p class="so">Lead · gate</p></div>
+<div class="stage"><p class="sn">Deploy &amp; test</p><p class="so">FT-1 agent</p></div>
+<div class="stage"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok h" style="left:229px"></div>
+<p class="kicker in" style="--i:0">Demo, step 1 of 7: Product Owner</p>
+<h2 class="in" style="--i:1">Priya’s agent drafts the story from the PRD</h2>
+<div class="demo">
+<div class="col">
+<p class="chip a in" style="--i:2">Priya’s PO agent</p>
+<ul class="in" style="--i:3">
+<li>Reads PRD section 4.2 “Exports” and the architecture doc from Knowledge OS</li>
+<li>Drafts one story with four Gherkin scenarios</li>
+<li>Adds a performance criterion: 10,000 rows, p95 under 800 ms</li>
+</ul>
+</div>
+<div class="screen in" style="--i:4">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Priya’s inbox</p><p class="stag">Sample screen</p></div>
+<div class="sbody">
+<div class="row"><p class="chip h">Gate 1</p><p class="small strong">Story proposal from Priya’s agent</p></div>
+<p class="small">As an employee, I can export my expenses for a date range as CSV.</p>
+<p class="small muted">Four Gherkin scenarios and a perf criterion, drafted from PRD §4.2 “Exports”.</p>
+<div class="btns"><p class="btn">Approve</p><p class="btn">Approve with edits</p><p class="btn">Steer</p><p class="btn">Reject</p></div>
+<div class="decided fragment"><x-icon name="CheckCircle" class="ic"></x-icon><p class="dtext">Approved with edits: empty-range case added. Story moves to Ready.</p></div>
+</div>
+</div>
+</div>
+<aside>Click to reveal Priya’s decision. The agent did the drafting from real context; the human made one edit and approved. That approved version, not a later one, is what the developer receives.</aside>
+</section>
+<section id="d-plan" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage now"><p class="sn">Plan</p><p class="so">Dev · gate</p></div>
+<div class="stage"><p class="sn">Build &amp; PR</p><p class="so">Dev · gate</p></div>
+<div class="stage"><p class="sn">Review</p><p class="so">Lead · gate</p></div>
+<div class="stage"><p class="sn">Deploy &amp; test</p><p class="so">FT-1 agent</p></div>
+<div class="stage"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok h" style="left:468px"></div>
+<p class="kicker in" style="--i:0">Demo, step 2 of 7: Developer</p>
+<h2 class="in" style="--i:1">Dev A steers the plan before any code is written</h2>
+<div class="demo">
+<div class="col">
+<p class="chip a in" style="--i:2">Dev A’s agent, on Dev A’s laptop</p>
+<ul class="in" style="--i:3">
+<li>The workflow assigns the backend task to Dev A and the frontend task to Dev B</li>
+<li>Dev A’s runner checks out the task and loads the context pack</li>
+<li>Proposes a plan: endpoint, streaming CSV writer, repository query, tests</li>
+</ul>
+</div>
+<div class="screen in" style="--i:4">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Dev A’s inbox</p><p class="stag">Sample screen</p></div>
+<div class="sbody">
+<div class="row"><p class="chip h">Gate 2</p><p class="small strong">Implementation plan, EXP-12 backend</p></div>
+<p class="small muted">Endpoint, streaming CSV writer, repository query, tests.</p>
+<div class="btns"><p class="btn">Approve</p><p class="btn">Approve with edits</p><p class="btn on">Steer</p><p class="btn">Reject</p></div>
+<p class="field fragment">Steer: “Use the existing ReportService, do not add a new library.”</p>
+<div class="decided fragment"><x-icon name="CheckCircle" class="ic"></x-icon><p class="dtext">Same session resumed; plan revised and approved by Dev A.</p></div>
+</div>
+</div>
+</div>
+<aside>Steering is the key interaction: a free-text instruction that resumes the same session rather than starting over. The developer stays in control of design choices without writing the plan themselves.</aside>
+</section>
+<section id="d-build" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Plan</p><p class="so">Approved</p></div>
+<div class="stage now"><p class="sn">Build &amp; PR</p><p class="so">Dev · gate</p></div>
+<div class="stage"><p class="sn">Review</p><p class="so">Lead · gate</p></div>
+<div class="stage"><p class="sn">Deploy &amp; test</p><p class="so">FT-1 agent</p></div>
+<div class="stage"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok h" style="left:707px"></div>
+<p class="kicker in" style="--i:0">Demo, step 3 of 7: Developer</p>
+<h2 class="in" style="--i:1">Code, tests and a PR, then the agent fixes CI</h2>
+<div class="demo">
+<div class="col">
+<p class="chip a in" style="--i:2">Dev A’s agent</p>
+<p class="codebox in" style="--i:3">git checkout -b feat/EXP-12-csv-export</p>
+<p class="in" style="--i:4">Writes code, JUnit tests and Cucumber scenarios matching the four Gherkin cases, and runs them locally until green.</p>
+<div class="gate fragment" data-fragment-index="1">
+<div class="row"><x-icon name="Lock" class="ic"></x-icon><p class="glt">Gate 3: Developer approves the diff and PR summary</p></div>
+<p class="small muted">The runner pushes over HTTPS and opens the PR through the Gitea API.</p>
+</div>
+</div>
+<div class="screen fragment" data-fragment-index="1">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · EXP-12 · Pull request</p><p class="stag">Sample screen</p></div>
+<div class="sbody">
+<p class="mono">feat/EXP-12-csv-export → main</p>
+<p class="small muted">Opened through the Gitea API · CI runs</p>
+<div class="run fragment" data-fragment-index="2"><p class="small strong">Run 1</p><p class="small fail">Failed: checkstyle rule</p></div>
+<p class="small muted fragment" data-fragment-index="2">The agent reads the CI log and pushes a fix.</p>
+<div class="run fragment" data-fragment-index="3"><p class="small strong">Run 2</p><p class="small pass">Passed: CI is green</p></div>
+<p class="small muted fragment" data-fragment-index="3">The work item shows both runs.</p>
+</div>
+</div>
+</div>
+<aside>Three clicks: the PR gate, the failing CI run, then the green re-run. The checkstyle failure is seeded for the demo to show the agent repairing CI without a human writing code. No GitHub MCP is needed: Git over HTTPS plus the Git server’s REST API.</aside>
+</section>
+<section id="d-review" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Plan</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Build &amp; PR</p><p class="so">CI green</p></div>
+<div class="stage now"><p class="sn">Review</p><p class="so">Lead · gate</p></div>
+<div class="stage"><p class="sn">Deploy &amp; test</p><p class="so">FT-1 agent</p></div>
+<div class="stage"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok h" style="left:946px"></div>
+<p class="kicker in" style="--i:0">Demo, step 4 of 7: Crew Lead</p>
+<h2 class="in" style="--i:1">Ravi reviews across his pods and holds the merge</h2>
+<div class="demo">
+<div class="col">
+<div class="row in" style="--i:2"><p class="chip a">Ravi’s review agent</p><p class="small muted">PR shown beside items from his other pod</p></div>
+<div class="panel in" style="--i:3">
+<h3>Review summary</h3>
+<p class="small muted">Checks standards, architecture fit and test coverage against the story, and scores risk.</p>
+<div class="run"><p class="small">Risk flagged</p><p class="small warn">No row limit</p></div>
+</div>
+</div>
+<div class="screen in" style="--i:4">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Ravi’s crew inbox</p><p class="stag">Sample screen</p></div>
+<div class="sbody">
+<div class="irow sel"><p class="small strong">Expenses · EXP-12 pull request</p><p class="chip h">Gate 4</p></div>
+<div class="irow"><p class="small">Payments · item waiting</p><p class="small muted">Other pod</p></div>
+<div class="decided w fragment"><x-icon name="Warning" class="ic a"></x-icon><p class="dtext w">Changes requested: cap at 50,000 rows. Back to Dev A; the agent adds it and CI passes.</p></div>
+<div class="decided fragment"><x-icon name="CheckCircle" class="ic"></x-icon><p class="dtext">Approved and merged through the API; commit SHA logged.</p></div>
+</div>
+</div>
+</div>
+<aside>The Crew Lead agent pre-reviews against standards, architecture and the story, and summarises risk. Ravi makes the call. A change request sends the item back to the same developer automatically; nothing merges without his recorded approval.</aside>
+</section>
+<section id="d-functional" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Plan</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Build &amp; PR</p><p class="so">CI green</p></div>
+<div class="stage done"><p class="sn">Review</p><p class="so">Merged</p></div>
+<div class="stage now"><p class="sn">Deploy &amp; test</p><p class="so">FT-1 agent</p></div>
+<div class="stage"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok a" style="left:1185px"></div>
+<p class="kicker in" style="--i:0">Demo, step 5 of 7: Functional Tester agent</p>
+<h2 class="in" style="--i:1">FT-1 deploys the merge and tests every scenario</h2>
+<div class="demo">
+<div class="col">
+<p class="chip a in" style="--i:2">FT-1, no human gate</p>
+<ul class="in" style="--i:3">
+<li>Deploys the merged build with docker compose</li>
+<li>Waits for the health check to pass</li>
+<li>Generates Playwright and REST tests from the four scenarios, then runs them</li>
+</ul>
+</div>
+<div class="screen in" style="--i:4">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · EXP-12 · Functional report</p><p class="stag">Sample screen</p></div>
+<div class="sbody" style="justify-content:center">
+<div class="run"><p class="small">Deploy with docker compose</p><p class="small pass">Healthy</p></div>
+<div class="row in" style="--i:5"><p class="big">4/4</p><p class="small pass">scenarios<br>passed</p></div>
+<p class="small muted in" style="--i:6">Playwright and REST tests generated from the four approved Gherkin scenarios. Report saved to Knowledge OS.</p>
+</div>
+</div>
+</div>
+<aside>Tester agents advance automatically, with no human gate, but every run, verdict and artifact is logged. Had any scenario failed, the item would go straight back to Dev A with the failing test attached.</aside>
+</section>
+<section id="d-perf" data-transition="magic">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Plan</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Build &amp; PR</p><p class="so">CI green</p></div>
+<div class="stage done"><p class="sn">Review</p><p class="so">Merged</p></div>
+<div class="stage done"><p class="sn">Deploy &amp; test</p><p class="so">4/4 passed</p></div>
+<div class="stage now"><p class="sn">Perf test</p><p class="so">PT-1 agent</p></div>
+<div class="stage"><p class="sn">Done</p><p class="so">Pod</p></div>
+</div>
+<div id="tok" class="tok a" style="left:1424px"></div>
+<p class="kicker in" style="--i:0">Demo, step 6 of 7: Performance Tester agent</p>
+<h2 class="in" style="--i:1">PT-1 load-tests the export against its target</h2>
+<div class="demo">
+<div class="col">
+<p class="chip a in" style="--i:2">PT-1, no human gate</p>
+<ul class="in" style="--i:3">
+<li>Runs a k6 scenario: 20 virtual users, 10,000-row export, 3 minutes</li>
+<li>Compares p95 latency, throughput and error rate with the stored baseline</li>
+<li>Saves the report and the comparison to Knowledge OS</li>
+</ul>
+</div>
+<div class="screen in" style="--i:3">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · EXP-12 · Performance report</p><p class="stag">Sample screen</p></div>
+<div class="sbody">
+<p class="small muted in" style="--i:3">p95 latency, 10,000-row export</p>
+<p class="big in" style="--i:4">610 ms</p>
+<p class="small pass in" style="--i:5">Passed: under the 800 ms target</p>
+<div class="bar">
+<div class="bar-track"></div>
+<div class="bar-fill grow" style="width:390px;--i:6"></div>
+<div class="bar-target" style="left:512px"></div>
+<p class="bar-label" style="left:0px;top:64px;width:120px">0 ms</p>
+<p class="bar-label" style="left:402px;top:64px;width:220px;text-align:center">Target 800 ms</p>
+</div>
+</div>
+</div>
+</div>
+<aside>The performance criterion came from the PO’s story, so the target is part of the acceptance, not an afterthought. The bar scale runs to 1,000 ms; the black line is the 800 ms target.</aside>
+</section>
+<section id="d-done" data-transition="fade">
+<div class="track" id="trk">
+<div class="stage done"><p class="sn">Story</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Plan</p><p class="so">Approved</p></div>
+<div class="stage done"><p class="sn">Build &amp; PR</p><p class="so">CI green</p></div>
+<div class="stage done"><p class="sn">Review</p><p class="so">Merged</p></div>
+<div class="stage done"><p class="sn">Deploy &amp; test</p><p class="so">4/4 passed</p></div>
+<div class="stage done"><p class="sn">Perf test</p><p class="so">610 ms p95</p></div>
+<div class="stage now"><p class="sn">Done</p><p class="so">Closed</p></div>
+</div>
+<div id="tok" class="tok h" style="left:1663px"></div>
+<p class="kicker in" style="--i:0">Demo, step 7 of 7: Done</p>
+<h2 class="in" style="--i:1">One story, four approvals, a full audit trail</h2>
+<div class="wide">
+<div class="tiles">
+<div class="tile pop" style="--i:2"><p class="mid">&lt; 60 min</p><p class="small muted">Ready to Done on the demo clock (target)</p></div>
+<div class="tile pop" style="--i:3"><p class="mid">4</p><p class="small muted">human approvals, plus one steer and one change request</p></div>
+<div class="tile pop" style="--i:4"><p class="mid">0</p><p class="small muted">manual Git or CI steps by a person</p></div>
+<div class="tile pop" style="--i:5"><p class="mid">2</p><p class="small muted">agent test stages passed with reports saved</p></div>
+</div>
+<p class="in" style="--i:6">The pod dashboard shows flow by state, cycle time, wait time at each human gate and agent cost per stage. Every decision is logged with the exact artifact version that was approved.</p>
+</div>
+<aside>This is the POC’s success test: a single story, end to end, with zero manual Git or CI steps and every human decision on record. Cost per stage is recorded in the POC; caps come in the pilot.</aside>
+</section>
+<section id="audit">
+<p class="kicker in" style="--i:0">Audit trail</p>
+<h2 class="in" style="--i:1">Every step of EXP-12 is on the record</h2>
+<div class="screen pop" style="--i:2;margin-top:40px">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · EXP-12 · Activity</p><p class="stag">Sample screen</p></div>
+<div class="sbody" style="gap:0px">
+<div class="loghead"><p class="small strong">Actor</p><p class="small strong">Event</p><p class="small strong">Artifact</p></div>
+<div class="logrow"><p class="small who-a">Priya’s agent</p><p class="small">Drafted story from PRD §4.2 “Exports”</p><p class="mono muted">story</p></div>
+<div class="logrow"><p class="small who-h">Priya</p><p class="small">Gate 1: approved with edits; story Ready</p><p class="mono muted">story</p></div>
+<div class="logrow"><p class="small who-a">Dev A’s agent</p><p class="small">Proposed an implementation plan</p><p class="mono muted">impl_plan</p></div>
+<div class="logrow"><p class="small who-h">Dev A</p><p class="small">Gate 2: steered, then approved the plan</p><p class="mono muted">impl_plan</p></div>
+<div class="logrow"><p class="small who-h">Dev A</p><p class="small">Gate 3: approved PR; opened via Gitea API</p><p class="mono muted">pr_summary</p></div>
+<div class="logrow"><p class="small who-a">CI</p><p class="small"><span class="fail">Run 1 failed</span> on a checkstyle rule</p><p class="mono muted">—</p></div>
+<div class="logrow"><p class="small who-a">Dev A’s agent</p><p class="small">Pushed a fix; <span class="pass">run 2 passed</span></p><p class="mono muted">—</p></div>
+<div class="logrow"><p class="small who-h">Ravi</p><p class="small">Gate 4: requested a 50,000-row cap</p><p class="mono muted">review_summary</p></div>
+<div class="logrow"><p class="small who-h">Ravi</p><p class="small">Gate 4: approved; merged, commit SHA logged</p><p class="mono muted">review_summary</p></div>
+<div class="logrow"><p class="small who-a">FT-1</p><p class="small">Deployed locally; <span class="pass">4/4 scenarios passed</span></p><p class="mono muted">func_test_report</p></div>
+<div class="logrow"><p class="small who-a">PT-1</p><p class="small">k6: <span class="pass">p95 610 ms</span>, target 800 ms</p><p class="mono muted">perf_report</p></div>
+</div>
+</div>
+<aside>Every mutation, approval and agent run is in the activity log, and each approval stores the exact artifact version approved. Artifact types are the ones the PRD defines for Knowledge OS. Sample screen built from the demo script.</aside>
+</section>
+<section id="rework">
+<p class="kicker in" style="--i:0">Alternate path</p>
+<h2 class="in" style="--i:1">Failures go back with the evidence attached</h2>
+<div class="rw-bars">
+<div class="rw-labels">
+<p class="in" style="--i:2">Merged build</p>
+<p class="in" style="--i:3">With a seeded N+1 query</p>
+</div>
+<div class="rw-host">
+<div class="grow" style="position:absolute;left:0px;top:0px;width:305px;height:56px;border-radius:12px;background:var(--human);--i:2"></div>
+<p class="fade" style="position:absolute;left:321px;top:10px;width:200px;font-size:24px;line-height:1.5;font-weight:600;--i:5">610 ms</p>
+<div class="grow" style="position:absolute;left:0px;top:96px;width:1050px;height:56px;border-radius:12px;background:var(--agent);--i:4"></div>
+<p class="fade" style="position:absolute;left:1066px;top:106px;width:130px;font-size:24px;line-height:1.5;font-weight:600;--i:8">2.1 s</p>
+<div style="position:absolute;left:400px;top:-16px;width:4px;height:184px;background:var(--ink)"></div>
+<p style="position:absolute;left:300px;top:180px;width:208px;text-align:center;font-size:24px;line-height:1.35;color:var(--body)">Target 800 ms</p>
+</div>
+</div>
+<div class="rw-steps">
+<div class="rw-box alert fragment"><h3>Breach detected</h3><p class="small muted">PT-1 reports p95 of 2.1 s against the 800 ms target.</p></div>
+<x-shape kind="arrow-right" class="arrow fragment"></x-shape>
+<div class="rw-box fragment"><h3>Defect filed</h3><p class="small muted">A perf defect is created as a child item for Dev A, with the k6 output attached.</p></div>
+<x-shape kind="arrow-right" class="arrow fragment"></x-shape>
+<div class="rw-box fragment"><h3>Back to In Progress</h3><p class="small muted">The same developer picks it up; nothing reaches Done until the target is met or the PO waives it.</p></div>
+</div>
+<aside>Optional three-minute segment in the demo: re-run the performance stage with a seeded N+1 query. The point for leadership is that agents catch regressions automatically and route them to the right person with evidence, no triage meeting needed.</aside>
+</section>
+<section id="arch">
+<p class="kicker in" style="--i:0">Architecture</p>
+<h2 class="in" style="--i:1">The server coordinates; code and prompts stay on laptops</h2>
+<div class="tiers">
+<div class="tier server pop" style="--i:2">
+<h3>pod.ai server</h3>
+<ul>
+<li>Workflow state, approvals, roles, connector grants and the audit log</li>
+<li>Never runs Claude and never holds source code</li>
+</ul>
+<p class="small muted">TypeScript API, React UI, Postgres</p>
+</div>
+<div class="link fade" style="--i:4">
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<x-shape kind="arrow-left" class="arrow"></x-shape>
+<p class="small muted">jobs and approvals; progress and cost</p>
+</div>
+<div class="tier pop" style="--i:3">
+<h3>Local runners</h3>
+<ul>
+<li>podai runner on each person’s laptop runs Claude Code for their queue</li>
+<li>Only the MCP servers the role is granted are injected</li>
+<li>A shared runner host serves tester agents and the local deploy</li>
+</ul>
+</div>
+<div class="link fade" style="--i:5">
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="small muted">MCP and Git over HTTPS</p>
+</div>
+<div class="tier pop" style="--i:4">
+<h3>Enterprise systems</h3>
+<ul>
+<li>Git over HTTPS, built in, since there is no GitHub MCP inside</li>
+<li>CI status and Knowledge OS through MCP</li>
+<li>Jira, Confluence and observability later</li>
+</ul>
+</div>
+</div>
+<div class="guards">
+<div class="guard in" style="--i:6"><x-icon name="Lock" class="ic"></x-icon><p class="small">Per-role Bash and path allow-lists</p></div>
+<div class="guard in" style="--i:7"><x-icon name="Verified" class="ic"></x-icon><p class="small">No merge without a recorded approval</p></div>
+<div class="guard in" style="--i:8"><x-icon name="Activity" class="ic"></x-icon><p class="small">Budgets alert at 80% and stop at 100%</p></div>
+<div class="guard in" style="--i:9"><x-icon name="Book" class="ic"></x-icon><p class="small">Immutable audit of every decision</p></div>
+</div>
+<aside>Data residency is the design principle: source and prompts stay on member machines and enterprise systems. Claude is reached through the enterprise-approved route. New systems plug in by registering an MCP server, with no pod.ai release.</aside>
+</section>
+<section id="agent-invoke">
+<p class="kicker in" style="--i:0">Agent runtime</p>
+<h2 class="in" style="--i:1">How a task wakes Claude Code as the agent</h2>
+<div class="lanes">
+<div class="lane ln-s fade" style="top:0px;--i:1"><p class="lanelabel">pod.ai server</p></div>
+<div class="lane ln-r fade" style="top:148px;--i:1"><p class="lanelabel">Runner on Dev A’s laptop</p></div>
+<div class="lane ln-c fade" style="top:296px;--i:1"><p class="lanelabel">Claude Code agent</p></div>
+<div class="lane ln-p fade" style="top:444px;--i:1"><p class="lanelabel">Dev A</p></div>
+<div class="sq pop" style="left:216px;top:0px;--i:2"><p class="small">Task enters Ready; Dev A assigned</p></div>
+<div class="sq pop" style="left:460px;top:148px;--i:3"><p class="small">Job lands in Dev A’s queue</p></div>
+<div class="sq pop" style="left:704px;top:148px;--i:4"><p class="small">Atomic checkout, context pack, role</p></div>
+<div class="sq pop" style="left:948px;top:148px;--i:5"><p class="small">Writes the session files</p></div>
+<div class="sq c pop" style="left:1192px;top:296px;--i:6"><p class="small">Claude Code session: plan, code, test</p></div>
+<div class="sq pop" style="left:1192px;top:0px;--i:7"><p class="small">Progress, summary and cost streamed</p></div>
+<div class="sq pop" style="left:1436px;top:0px;--i:8"><p class="small">Artifact posted; gate requested</p></div>
+<div class="sq p pop" style="left:1436px;top:444px;--i:9"><p class="small">Dev A approves, steers or rejects</p></div>
+<x-connector class="flowc fade" style="--i:3" x1="436" y1="66" x2="570" y2="148" route="hv" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:4" x1="680" y1="214" x2="704" y2="214" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:5" x1="924" y1="214" x2="948" y2="214" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:6" x1="1168" y1="214" x2="1192" y2="362" route="elbow" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:7" x1="1302" y1="296" x2="1302" y2="132" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:8" x1="1412" y1="362" x2="1546" y2="132" route="hv" head="end"></x-connector>
+<x-connector class="flowc fade" style="--i:9" x1="1600" y1="132" x2="1600" y2="444" head="end"></x-connector>
+<x-connector class="steerc fade" style="--i:10" x1="1436" y1="510" x2="1302" y2="428" route="hv" head="end"></x-connector>
+<p class="lane-note fade" style="left:1100px;top:520px;width:190px;--i:10">Steer resumes the same session</p>
+</div>
+<p class="small muted closing in" style="--i:11">Event-driven, not timed: work arriving in a member’s queue wakes their runner. The server never runs Claude and never holds source code.</p>
+<aside>Walk the lanes left to right. A state change on the server assigns the next role’s member; their runner picks up the job, checks the item out so no one else can work it, fetches the context pack and role spec, writes the session files and starts Claude Code. Claude does the work with only the tools its role allows, streams progress and cost, and posts its output. The person decides: approve advances the workflow, steer resumes the same Claude session with the instruction, reject returns the item.</aside>
+</section>
+<section id="runner">
+<p class="kicker in" style="--i:0">Agent runtime</p>
+<h2 class="in" style="--i:1">What the runner does on a developer’s laptop</h2>
+<div class="screenrow">
+<div class="screen term pop" style="--i:2">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">Terminal · Dev A’s laptop</p><p class="stag">Sample output</p></div>
+<div class="sbody" style="gap:0px">
+<p class="tline">$ podai runner</p>
+<p class="tline"><span style="color:#6FD3A0">ok</span>&#160; signed in with member-bound token: Dev A</p>
+<p class="tline"><span style="color:#6FD3A0">ok</span>&#160; subscribed to queue: Expenses / Dev A</p>
+<p class="tline"><span style="color:#FFB38A">job</span> EXP-12 backend task</p>
+<p class="tline">&#160;&#160;&#160;&#160;checkout: atomic</p>
+<p class="tline">&#160;&#160;&#160;&#160;context pack: story (approved), PRD, DeepWiki</p>
+<p class="tline">&#160;&#160;&#160;&#160;role developer-backend v3: CLAUDE.md, skills</p>
+<p class="tline">&#160;&#160;&#160;&#160;mcp: knowledge-os, git-http, ci-status</p>
+<p class="tline">&#160;&#160;&#160;&#160;Claude Code session started</p>
+<p class="tline">&#160;&#160;&#160;&#160;streaming progress, summary and cost</p>
+<p class="tline"><span style="color:#9DB4FF">gate</span> impl_plan sent to approve_plan</p>
+<p class="tline"><span style="color:#9DB4FF">steer</span> received: resuming the same session</p>
+</div>
+</div>
+<div class="notes">
+<div class="note in" style="--i:3"><h3>Picks up work</h3><p class="small muted">Authenticates with a member-bound token and subscribes to that member’s queue.</p></div>
+<div class="note in" style="--i:4"><h3>Builds the session</h3><p class="small muted">Checks out the item, fetches the context pack, writes CLAUDE.md, skills and MCP config from the role.</p></div>
+<div class="note in" style="--i:5"><h3>Reports back</h3><p class="small muted">Streams progress, a transcript summary and cost, then requests the role’s gate.</p></div>
+<div class="note in" style="--i:6"><h3>Acts on the decision</h3><p class="small muted">Approve advances; steer resumes the same session; reject returns the item.</p></div>
+</div>
+</div>
+<aside>The runner is the PRD’s job loop made visible. Only the MCP servers the role is granted are injected into the session. Source code and prompts stay on the laptop; the server only sees progress, summaries, cost and the output artifact. Sample output; the CLI is built in the POC.</aside>
+</section>
+<section id="agent-session">
+<p class="kicker in" style="--i:0">Agent runtime</p>
+<h2 class="in" style="--i:1">The runner turns the role into a Claude Code session</h2>
+<div class="two">
+<div class="screen pop" style="--i:2">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">Role developer-backend v3 → session</p><p class="stag">From the PRD</p></div>
+<div class="sbody" style="gap:0px">
+<div class="maprow"><p class="mono">instructions</p><p class="small">CLAUDE.md for the role</p></div>
+<div class="maprow"><p class="mono">context pack</p><p class="small">Approved story, PRD, architecture, ADRs, DeepWiki</p></div>
+<div class="maprow"><p class="mono">skills</p><p class="small">tdd-java, bdd-cucumber, git-http-pr, ci-triage</p></div>
+<div class="maprow"><p class="mono">mcp</p><p class="small">Only knowledge-os, git-http and ci-status</p></div>
+<div class="maprow"><p class="mono">permissions</p><p class="small">Bash: mvn, gradle, git, npm test; deny **/secrets/**</p></div>
+<div class="maprow"><p class="mono">limits</p><p class="small">80 turns per run, $15 per item, 3 CI-fix attempts</p></div>
+</div>
+</div>
+<div class="screen term pop" style="--i:3">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">Runner starts Claude Code</p><p class="stag">Illustrative</p></div>
+<div class="sbody" style="gap:0px">
+<p class="tline"><span style="color:#8A93A8"># after writing the session files</span></p>
+<p class="tline">$ claude -p "$(cat .podai/task.md)" \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--model claude-sonnet-5-5 \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--mcp-config .podai/mcp.json \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--strict-mcp-config \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--allowedTools "Bash(mvn:*)" "Bash(git:*)" \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--max-turns 80 \</p>
+<p class="tline">&#160;&#160;&#160;&#160;--output-format stream-json --verbose</p>
+<p class="tline">&#160;</p>
+<p class="tline fragment"><span style="color:#FFB38A"># Dev A steers: same session continues</span></p>
+<p class="tline fragment">$ claude -p "Use the existing ReportService" \</p>
+<p class="tline fragment">&#160;&#160;&#160;&#160;--resume &lt;session-id&gt;</p>
+</div>
+</div>
+</div>
+<p class="small muted closing in" style="--i:4">Each execution is recorded as an AgentRun: session id, status, cost and a transcript reference go to the server. Code and prompts stay on the laptop.</p>
+<aside>Left: the role YAML fields from the PRD and what each becomes in the session. Right: an illustrative Claude Code command; the POC runner may use the Claude Agent SDK, which takes the same options. Click to show the steer: the runner resumes the same session id with Dev A’s instruction rather than starting over.</aside>
+</section>
+<section id="connectors">
+<p class="kicker in" style="--i:0">MCP hub</p>
+<h2 class="in" style="--i:1">Integrations plug in as MCP connectors</h2>
+<div class="screen pop" style="--i:2;margin-top:40px">
+<div class="sbar"><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><x-shape kind="ellipse" class="sdot"></x-shape><p class="stitle">pod.ai · Workspace · Connectors</p><p class="stag">Sample screen</p></div>
+<div class="sbody" style="gap:0px">
+<div class="chead"><p class="small strong">Connector</p><p class="small strong">Transport</p><p class="small strong">Granted to</p><p class="small strong">POC</p></div>
+<div class="crow"><p class="small strong">Git over HTTPS (built-in)</p><p class="small">git CLI + REST API</p><p class="small">Developer, Crew Lead</p><p class="small pass">Yes</p></div>
+<div class="crow"><p class="small strong">CI status</p><p class="small">REST via MCP or poller</p><p class="small">Developer</p><p class="small pass">Yes (poll)</p></div>
+<div class="crow"><p class="small strong">Knowledge OS</p><p class="small">MCP (HTTP)</p><p class="small">All roles</p><p class="small pass">Yes</p></div>
+<div class="crow"><p class="small strong">Local deploy</p><p class="small">Script or docker compose</p><p class="small">Functional, Performance Tester</p><p class="small pass">Yes</p></div>
+<div class="crow"><p class="small strong">k6 / JMeter</p><p class="small">CLI via runner</p><p class="small">Performance Tester</p><p class="small pass">Yes</p></div>
+<div class="crow"><p class="small strong">Playwright / REST runner</p><p class="small">CLI or Playwright MCP</p><p class="small">Functional Tester</p><p class="small pass">Yes</p></div>
+<div class="crow"><p class="small strong">Jira</p><p class="small">MCP</p><p class="small">PO</p><p class="small muted">Later</p></div>
+<div class="crow"><p class="small strong">Confluence</p><p class="small">MCP</p><p class="small">PO, Crew Lead</p><p class="small muted">Later</p></div>
+<div class="crow"><p class="small strong">Observability (Splunk, Grafana)</p><p class="small">MCP</p><p class="small">Performance Tester</p><p class="small muted">Later</p></div>
+<div class="crow"><p class="small strong">SonarQube / scanners</p><p class="small">MCP</p><p class="small">Crew Lead, Security role</p><p class="small muted">Later</p></div>
+</div>
+</div>
+<p class="small muted closing in" style="--i:3">Every tool call is logged; write tools can be flagged so a person sees the call before it runs. Adding a system needs no pod.ai release.</p>
+<aside>This is the connector table from the PRD shown as the screen it will become. A connector is an MCP server definition, its secrets and a tool allow-list; the runner injects only the servers the active role is granted.</aside>
+</section>
+<section id="different">
+<p class="kicker in" style="--i:0">Prior art</p>
+<h2 class="in" style="--i:1">Proven control-plane ideas, rebuilt for a human-led pod</h2>
+<table class="tbl in" style="--i:2">
+<tr><th style="width:18%">Area</th><th style="width:38%">Paperclip</th><th style="width:44%">pod.ai Workspace</th></tr>
+<tr><td>Top unit</td><td>A company of AI agents</td><td>Workspace, crew, pod</td></tr>
+<tr><td>Governance</td><td>One board over autonomous agents</td><td>A human gate at every hand-off</td></tr>
+<tr><td>Runtime</td><td>Agents woken by timed heartbeats</td><td>Event-driven runners on laptops</td></tr>
+<tr><td>Testing</td><td>Not in scope</td><td>Functional and performance agents</td></tr>
+<tr><td>Context</td><td>Issue docs and memory files</td><td>Knowledge OS per app component</td></tr>
+</table>
+<p class="tbl-note small muted in" style="--i:3">Kept as they are: single assignee, atomic checkout, approvals, the activity log and budgets with a hard stop.</p>
+<aside>pod.ai keeps Paperclip’s control-plane ideas but swaps the autonomous “AI company” for a human-led delivery pod with a fixed SDLC workflow. The biggest shift is governance: Paperclip has one human board over autonomous agents; pod.ai has a human gate on every human-owned role.</aside>
+</section>
+<section id="poc">
+<p class="kicker in" style="--i:0">POC scope</p>
+<h2 class="in" style="--i:1">The POC runs entirely on one laptop</h2>
+<table class="tbl in" style="--i:2">
+<tr><th style="width:20%">Piece</th><th style="width:44%">POC choice</th><th style="width:36%">Enterprise swap later</th></tr>
+<tr><td>Server and UI</td><td>TypeScript API, React UI, Postgres</td><td>Same, deployed internally</td></tr>
+<tr><td>Agent runner</td><td>podai runner on the Agent SDK</td><td>Same</td></tr>
+<tr><td>Git server</td><td>Gitea in Docker, HTTPS and PR API</td><td>Bitbucket, GitLab or GHE</td></tr>
+<tr><td>CI</td><td>Gitea Actions or Jenkins</td><td>Enterprise CI</td></tr>
+<tr><td>Knowledge OS</td><td>Folder-backed stub, same MCP API</td><td>Real Knowledge OS</td></tr>
+<tr><td>Sample app</td><td>Expense Tracker: Spring Boot, React</td><td>Pilot pod’s component</td></tr>
+<tr><td>Test tools</td><td>Playwright, REST-assured, k6</td><td>Same or enterprise standard</td></tr>
+</table>
+<p class="tbl-note small muted in" style="--i:3">Out of POC scope: Jira sync, autonomy levels, inline PR comments, onboarding wizards and SSO.</p>
+<aside>Every POC piece sits behind the interface the enterprise version will use, so the swap later is a driver change, not a redesign. Gitea goes first because it gives us Git over HTTPS and a PR API on a laptop.</aside>
+</section>
+<section id="ask" class="dark">
+<p class="kicker in" style="--i:0">The ask</p>
+<h2 class="in" style="--i:1">Approve the POC build, then pilot with one pod for 8 weeks</h2>
+<div class="ask">
+<div class="askcol in" style="--i:2">
+<h3>The POC will prove</h3>
+<ul>
+<li>One story end to end with 0 manual Git or CI steps</li>
+<li>Ready to Done in under 60 minutes</li>
+<li>A CI failure fixed by the developer agent</li>
+<li>Agent cost per story recorded</li>
+</ul>
+</div>
+<div class="askcol in" style="--i:3">
+<h3>The pilot targets</h3>
+<ul>
+<li>80% of stories end to end</li>
+<li>Lead time 40% below the pod’s baseline</li>
+<li>Over 60% of proposals approved without steering</li>
+<li>No increase in escaped defects</li>
+</ul>
+</div>
+</div>
+<p class="small muted needs in" style="--i:4">Decisions needed before the pilot: which Git server and CI the pod uses, the approved Claude route on laptops, the Knowledge OS API today, and whether Jira sync is required.</p>
+<aside>We are asking for a go on the POC build. The POC and pilot targets are the PRD’s success metrics. The decisions listed are the PRD’s open questions.</aside>
+</section>
+</div>
+<div id="notes" hidden></div>
+<div id="hud"><button id="prev" aria-label="Previous">&#8592;</button><button id="next" aria-label="Next">&#8594;</button><span id="count"></span><span class="grow"></span><span>Arrows or click to advance · N notes · F full screen</span><button id="notesBtn">Notes</button><button id="fsBtn">Full screen</button></div>
+<script>
+{
+const ICONS = {"Users":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.8 3.5 5.7\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>","Search":"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>","Link":"<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>","Lock":"<rect x=\"4.5\" y=\"10.5\" width=\"15\" height=\"10\" rx=\"2\"/><path d=\"M8 10.5V7.5a4 4 0 0 1 8 0v3\"/>","Lightning":"<path d=\"M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z\"/>","CheckCircle":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16.5 9.5\"/>","Warning":"<path d=\"M12 3.5L2.5 20h19z\"/><path d=\"M12 10v4.5M12 17.2v.1\"/>","Verified":"<path d=\"M12 2.8l2.3 1.7 2.8-.1.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.1L12 21.2l-2.3-1.7-2.8.1-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.1z\"/><path d=\"M8.5 12.2l2.3 2.3 4.7-4.7\"/>","Activity":"<path d=\"M2.5 12h4l3-8 5 16 3-8h4\"/>","Book":"<path d=\"M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z\"/><path d=\"M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3\"/>"};
+const stage = document.getElementById('stage');
+const slides = [...stage.children].filter(el => el.tagName === 'SECTION');
+
+// Icons
+document.querySelectorAll('x-icon').forEach(el => {
+  const d = ICONS[el.getAttribute('name')];
+  if (d) el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+});
+
+// Connectors: draw each <x-connector> as an SVG path in its positioned parent
+document.querySelectorAll('x-connector').forEach((el, n) => {
+  const g = k => parseFloat(el.getAttribute(k));
+  const [x1, y1, x2, y2] = [g('x1'), g('y1'), g('x2'), g('y2')];
+  const route = el.getAttribute('route') || 'straight';
+  let pts = [[x1, y1], [x2, y2]];
+  if (route === 'hv') pts = [[x1, y1], [x2, y1], [x2, y2]];
+  if (route === 'vh') pts = [[x1, y1], [x1, y2], [x2, y2]];
+  if (route === 'elbow') { const mx = (x1 + x2) / 2; pts = [[x1, y1], [mx, y1], [mx, y2], [x2, y2]]; }
+  const cs = getComputedStyle(el);
+  const w = parseFloat(cs.borderTopWidth) || 2;
+  const dash = cs.borderTopStyle === 'dashed' ? (w * 4) + ' ' + (w * 3) : cs.borderTopStyle === 'dotted' ? w + ' ' + (w * 2) : '';
+  const id = 'ah' + n;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'xconn ' + el.className);
+  svg.setAttribute('style', el.getAttribute('style') || '');
+  svg.setAttribute('width', '1'); svg.setAttribute('height', '1');
+  svg.innerHTML = '<defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + cs.color + '"/></marker></defs>' +
+    '<path d="M' + pts.map(p => p.join(' ')).join(' L') + '" fill="none" stroke="' + cs.color + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' marker-end="url(#' + id + ')"/>';
+  el.replaceWith(svg);
+});
+
+// Fragments: indexed groups first (lowest first), then the rest in document order
+const steps = slides.map(s => {
+  const frs = [...s.querySelectorAll('.fragment')];
+  const groups = new Map();
+  frs.filter(f => f.dataset.fragmentIndex != null).forEach(f => {
+    const k = +f.dataset.fragmentIndex; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f);
+  });
+  const list = [...groups.keys()].sort((a, b) => a - b).map(k => groups.get(k));
+  frs.filter(f => f.dataset.fragmentIndex == null).forEach(f => list.push([f]));
+  return list;
+});
+
+let cur = -1, step = 0;
+const count = document.getElementById('count');
+const bar = document.getElementById('bar');
+const notes = document.getElementById('notes');
+
+function setStep(i, n) {
+  steps[i].forEach((grp, k) => grp.forEach(f => {
+    f.classList.toggle('visible', k < n);
+    f.classList.toggle('current-fragment', k === n - 1);
+  }));
+}
+
+function show(i, n, fromNav) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  const prev = cur >= 0 ? slides[cur] : null;
+  const next = slides[i];
+  let before = null;
+  if (prev && prev !== next && prev.dataset.transition === 'magic') {
+    before = new Map();
+    next.querySelectorAll('[id]').forEach(el => {
+      const m = prev.querySelector('#' + CSS.escape(el.id));
+      if (m) before.set(el, m.getBoundingClientRect());
+    });
+  }
+  if (prev && prev !== next) prev.classList.remove('current', 'enter');
+  if (prev !== next) {
+    next.classList.remove('enter');
+    next.classList.add('current');
+    if (!before) { void next.offsetWidth; next.classList.add('enter'); }
+  }
+  cur = i; step = n == null ? 0 : n;
+  setStep(cur, step);
+  if (before) {
+    const k = scale();
+    before.forEach((r, el) => {
+      const r2 = el.getBoundingClientRect();
+      const dx = (r.left - r2.left) / k, dy = (r.top - r2.top) / k;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.4,0,0.2,1)' });
+    });
+  }
+  count.textContent = (cur + 1) + ' / ' + slides.length;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const a = next.querySelector('aside');
+  notes.textContent = a ? a.textContent.trim() : '';
+  if (fromNav) history.replaceState(null, '', '#' + (cur + 1));
+}
+
+function forward() {
+  if (step < steps[cur].length) { step++; setStep(cur, step); }
+  else if (cur < slides.length - 1) show(cur + 1, 0, true);
+}
+function back() {
+  if (step > 0) { step--; setStep(cur, step); }
+  else if (cur > 0) show(cur - 1, steps[cur - 1].length, true);
+}
+
+function scale() { return Math.min(innerWidth / 1920, innerHeight / 1080); }
+function fit() {
+  const k = scale();
+  stage.style.transform = 'translate(' + (-960 * k) + 'px,' + (-540 * k) + 'px) scale(' + k + ')';
+}
+addEventListener('resize', fit);
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); forward(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
+  else if (e.key === 'Home') show(0, 0, true);
+  else if (e.key === 'End') show(slides.length - 1, steps[slides.length - 1].length, true);
+  else if (e.key === 'n' || e.key === 'N') notes.hidden = !notes.hidden;
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+stage.addEventListener('click', e => { if (e.clientX < innerWidth / 3) back(); else forward(); });
+document.getElementById('prev').onclick = back;
+document.getElementById('next').onclick = forward;
+document.getElementById('notesBtn').onclick = () => { notes.hidden = !notes.hidden; };
+function toggleFs() {
+  try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {}
+}
+document.getElementById('fsBtn').onclick = toggleFs;
+addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1), 10); if (h && h - 1 !== cur) show(h - 1, 0); });
+
+fit();
+const h0 = parseInt(location.hash.slice(1), 10);
+show(h0 ? h0 - 1 : 0, 0);
+}
+</script>
+</body>
+</html>
